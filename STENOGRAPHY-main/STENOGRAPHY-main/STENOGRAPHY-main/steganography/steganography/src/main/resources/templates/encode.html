@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encode Message - Steganography</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            min-height: 100vh;
+            padding: 20px;
+            color: #00ff41;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(0deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: 0;
+            animation: matrixScroll 20s linear infinite;
+        }
+        
+        @keyframes matrixScroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(20px); }
+        }
+        
+        .header {
+            text-align: center;
+            color: #00ff41;
+            margin-bottom: 40px;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
+            letter-spacing: 5px;
+        }
+        
+        .header p {
+            font-size: 1em;
+            color: #0af;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px #0af;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            color: #00ff41;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+            letter-spacing: 2px;
+        }
+        
+        .back-btn:hover {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 10px #00ff41;
+            transform: translateX(-5px);
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .card {
+            background: rgba(10, 14, 39, 0.9);
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3), inset 0 0 20px rgba(0, 255, 65, 0.05);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #00ff41;
+        }
+        
+        .card-icon {
+            font-size: 2.5em;
+            margin-right: 15px;
+            filter: drop-shadow(0 0 10px #00ff41);
+        }
+        
+        .card-header h2 {
+            color: #00ff41;
+            font-size: 1.8em;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #00ff41;
+            font-size: 1em;
+            letter-spacing: 2px;
+        }
+        
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px dashed #00ff41;
+            border-radius: 5px;
+            background: rgba(0, 255, 65, 0.05);
+            color: #0af;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .form-group input[type="file"]:hover {
+            border-color: #0af;
+            background: rgba(0, 170, 255, 0.1);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #00ff41;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            resize: vertical;
+            transition: all 0.3s ease;
+            min-height: 150px;
+            background: rgba(0, 255, 65, 0.05);
+            color: #0af;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0af;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #00ff41;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: rgba(0, 255, 65, 0.1);
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .btn:hover {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            transform: scale(1.02);
+        }
+        
+        .info-box {
+            background: rgba(0, 170, 255, 0.1);
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #0af;
+        }
+        
+        .info-box h3 {
+            color: #0af;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+        }
+        
+        .info-box p {
+            color: #0af;
+            font-size: 0.85em;
+            margin: 8px 0;
+            line-height: 1.8;
+        }
+        
+        .info-box p::before {
+            content: '> ';
+            color: #00ff41;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-btn">← RETURN TO MAIN SYSTEM</a>
+        
+        <div class="header">
+            <h1>⚡ ENCODE PROTOCOL</h1>
+            <p>[ DATA ENCRYPTION MODULE ]</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🔒</span>
+                <h2>ENCRYPTION INTERFACE</h2>
+            </div>
+            
+            <form method="POST" action="/encode" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>[ SELECT CARRIER IMAGE ]</label>
+                    <input type="file" name="coverImage" accept="image/*" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>[ INPUT CLASSIFIED DATA ]</label>
+                    <textarea name="message" placeholder="Enter classified message..." required></textarea>
+                </div>
+                
+                <button type="submit" class="btn">⚡ INITIATE ENCRYPTION</button>
+            </form>
+            
+
+        </div>
+    </div>
+</body>
+</html>

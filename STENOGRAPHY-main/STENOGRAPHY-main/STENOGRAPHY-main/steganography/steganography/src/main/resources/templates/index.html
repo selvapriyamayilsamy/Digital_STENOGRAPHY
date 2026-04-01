@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steganography - Hide & Reveal Messages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .card-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        
+        .card-header h2 {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input[type="file"]:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-encode {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-encode:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-decode {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-decode:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+        
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .result-box h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+        
+        .result-box p {
+            color: #1b5e20;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+        
+        .error-box {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        
+        .error-box h3 {
+            color: #c62828;
+        }
+        
+        .error-box p {
+            color: #b71c1c;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .info-box p {
+            color: #1565c0;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔐 Steganography Tool</h1>
+        <p>Hide and reveal secret messages within images</p>
+    </div>
+    
+    <div class="main-container">
+        <!-- Encode Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🖼️</span>
+                <h2>Hide Message</h2>
+            </div>
+            
+            <form method="POST" action="/encode" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>📁 Select Cover Image (PNG recommended)</label>
+                    <input type="file" name="coverImage" accept="image/*" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>✍️ Enter Secret Message</label>
+                    <textarea name="message" rows="6" placeholder="Type your secret message here..." required></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-encode">🔒 Encode & Download</button>
+                
+                <div class="info-box">
+                    <p>💡 <strong>Tip:</strong> Use PNG format for best results</p>
+                    <p>🔒 Your message will be hidden in the image pixels</p>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Decode Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🔍</span>
+                <h2>Reveal Message</h2>
+            </div>
+            
+            <form method="POST" action="/decode" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>📁 Upload Encoded Image (PNG only)</label>
+                    <input type="file" name="stegoImage" accept="image/png" required />
+                </div>
+                
+                <button type="submit" class="btn btn-decode">🔓 Decode Message</button>
+                
+                <div class="info-box">
+                    <p>💡 <strong>Note:</strong> Only PNG images can be decoded</p>
+                    <p>🔍 The hidden message will be extracted from the image</p>
+                </div>
+            </form>
+            
+            <!-- Display Decoding Result -->
+            <div th:if="${decodedMessage}" class="result-box">
+                <h3>✅ Decoded Message:</h3>
+                <p th:text="${decodedMessage}"></p>
+            </div>
+            
+            <!-- Display Decoding Error -->
+            <div th:if="${decodingError}" class="result-box error-box">
+                <h3>❌ Error:</h3>
+                <p th:text="${decodingError}"></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
